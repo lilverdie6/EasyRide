@@ -1,0 +1,17 @@
+{% extends "bookings/base.html" %}
+{% block title %}Booking confirmed | EasyRide{% endblock %}
+{% block content %}
+<section class="confirmation">
+  <div class="success-icon">✓</div>
+  <p class="eyebrow">BOOKING CONFIRMED</p>
+  <h1>You're going to {{ booking.trip.route.destination }}.</h1>
+  <div class="ticket">
+    <div><span>Reference</span><strong>{{ booking.reference.hex|upper }}</strong></div>
+    <div><span>Passenger</span><strong>{{ booking.passenger_name }}</strong></div>
+    <div><span>Route</span><strong>{{ booking.trip.route.origin }} → {{ booking.trip.route.destination }}</strong></div>
+    <div><span>Departure</span><strong>{{ booking.trip.departure_date|date:"d M Y" }} at {{ booking.trip.departure_time|time:"H:i" }}</strong></div>
+    <div><span>Seats</span><strong>{{ booking.seats }}</strong></div>
+  </div>
+  <a class="primary-link" href="{% url 'my_bookings' %}?phone={{ booking.passenger_phone|urlencode }}">View my bookings</a>
+</section>
+{% endblock %}

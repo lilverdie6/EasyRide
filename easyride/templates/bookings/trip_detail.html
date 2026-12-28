@@ -1,0 +1,34 @@
+{% extends "bookings/base.html" %}
+{% block title %}Book {{ trip.route }} | EasyRide{% endblock %}
+{% block content %}
+<section class="booking-layout">
+  <article class="trip-summary">
+    <p class="eyebrow">YOUR TRIP</p>
+    <h1>{{ trip.route.origin }} <span>→</span> {{ trip.route.destination }}</h1>
+    <dl>
+      <div><dt>Bus</dt><dd>{{ trip.bus_name }}</dd></div>
+      <div><dt>Date</dt><dd>{{ trip.departure_date|date:"D, d M Y" }}</dd></div>
+      <div><dt>Departure</dt><dd>{{ trip.departure_time|time:"H:i" }}</dd></div>
+      <div><dt>Arrival</dt><dd>{{ trip.arrival_time|time:"H:i" }}</dd></div>
+      <div><dt>Available</dt><dd>{{ trip.available_seats }} seats</dd></div>
+    </dl>
+  </article>
+  <form class="passenger-card" method="post">
+    {% csrf_token %}
+    <p class="eyebrow">PASSENGER DETAILS</p>
+    <h2>Reserve your seat</h2>
+    <label>Full name<input name="passenger_name" required autocomplete="name"></label>
+    <label>Phone number<input name="passenger_phone" required autocomplete="tel"></label>
+    <label>Email address<input name="passenger_email" type="email" required autocomplete="email"></label>
+    <label>Number of seats
+      <select name="seats">
+        {% for seat in "12345678" %}<option value="{{ forloop.counter }}">{{ forloop.counter }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="price-line"><span>Starting from</span><strong>{{ trip.price }} GHS</strong></div>
+    <button type="submit" {% if trip.available_seats == 0 %}disabled{% endif %}>
+      {% if trip.available_seats == 0 %}Sold out{% else %}Confirm booking{% endif %}
+    </button>
+  </form>
+</section>
+{% endblock %}

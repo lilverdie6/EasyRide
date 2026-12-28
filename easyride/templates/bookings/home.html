@@ -1,0 +1,57 @@
+{% extends "bookings/base.html" %}
+{% block title %}Find a bus | EasyRide{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">TRAVEL WITH CONFIDENCE</p>
+    <h1>Your journey,<br><em>made simple.</em></h1>
+  </div>
+  <form class="search-card" method="get">
+    <label>From
+      <input name="origin" list="origins" value="{{ origin }}" placeholder="Departure city">
+    </label>
+    <label>To
+      <input name="destination" list="destinations" value="{{ destination }}" placeholder="Arrival city">
+    </label>
+    <label>Travel date
+      <input name="date" type="date" value="{{ travel_date }}">
+    </label>
+    <button type="submit">Search trips</button>
+  </form>
+  <datalist id="origins">{% for route in routes %}<option value="{{ route.origin }}">{% endfor %}</datalist>
+  <datalist id="destinations">{% for route in routes %}<option value="{{ route.destination }}">{% endfor %}</datalist>
+</section>
+
+<section class="trips-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">AVAILABLE JOURNEY</p>
+      <h2>{% if origin or destination %}Matching trips{% else %}Popular routes{% endif %}</h2>
+    </div>
+  </div>
+  <div class="trip-grid">
+    {% for trip in trips %}
+      <article class="trip-card">
+        <div class="route-line">
+          <div><strong>{{ trip.route.origin }}</strong><span>{{ trip.departure_time|time:"H:i" }}</span></div>
+          <div class="route-arrow">→</div>
+          <div><strong>{{ trip.route.destination }}</strong><span>{{ trip.arrival_time|time:"H:i" }}</span></div>
+        </div>
+        <div class="trip-meta">
+          <span>{{ trip.bus_name }}</span>
+          <span>{{ trip.available_seats }} seats</span>
+        </div>
+        <div class="trip-footer">
+          <strong>{{ trip.price }} <small>GHS</small></strong>
+          <a href="{{ trip.get_absolute_url }}">Select trip</a>
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-state">
+        <h3>No trips found</h3>
+        <p>Try another city or date.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
