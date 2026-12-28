@@ -1,6 +1,7 @@
-from datetime import date, time, timedelta
+from datetime import time, timedelta
 
 from django.core.management.base import BaseCommand
+from django.utils import timezone
 
 from bookings.models import Route, Trip
 
@@ -10,11 +11,13 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         route_specs = [
-            ('Accra', 'Kumasi', 'EasyLine 101', '08:30', '13:15', 85),
-            ('Accra', 'Takoradi', 'Coastal Express', '09:00', '14:30', 95),
-            ('Kumasi', 'Tamale', 'Northern Star', '07:15', '15:45', 110),
-            ('Accra', 'Cape Coast', 'Palm City Bus', '10:30', '13:00', 45),
-            ('Kumasi', 'Accra', 'EasyLine 202', '14:00', '18:45', 85),
+            ('Lilongwe', 'Blantyre', 'EasyRide Express', '08:30', '14:15', 25000),
+            ('Lilongwe', 'Mzuzu', 'Northern Star', '07:15', '15:45', 35000),
+            ('Blantyre', 'Zomba', 'Southern Shuttle', '09:00', '11:00', 12000),
+            ('Lilongwe', 'Dedza', 'Central Connector', '10:30', '13:00', 10000),
+            ('Blantyre', 'Lilongwe', 'EasyRide Express', '14:00', '19:45', 25000),
+            ('Mzuzu', 'Karonga', 'Lakeview Coach', '08:00', '12:30', 18000),
+            ('Lilongwe', 'Salima', 'Central Connector', '11:00', '14:00', 12000),
         ]
 
         created_routes = 0
@@ -30,7 +33,7 @@ class Command(BaseCommand):
             trip, created = Trip.objects.get_or_create(
                 route=route,
                 bus_name=bus,
-                departure_date=date.today() + timedelta(days=(index % 7) + 1),
+                departure_date=timezone.localdate() + timedelta(days=(index % 7) + 1),
                 defaults={
                     'departure_time': time(departure_hour, departure_minute),
                     'arrival_time': time(arrival_hour, arrival_minute),

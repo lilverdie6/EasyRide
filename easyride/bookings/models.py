@@ -5,9 +5,49 @@ from django.db import models
 from django.urls import reverse
 
 
+MALAWI_DISTRICTS = (
+    ('Northern Region', (
+        ('Chitipa', 'Chitipa'),
+        ('Karonga', 'Karonga'),
+        ('Likoma', 'Likoma'),
+        ('Mzimba', 'Mzimba'),
+        ('Nkhata Bay', 'Nkhata Bay'),
+        ('Rumphi', 'Rumphi'),
+    )),
+    ('Central Region', (
+        ('Dedza', 'Dedza'),
+        ('Dowa', 'Dowa'),
+        ('Kasungu', 'Kasungu'),
+        ('Lilongwe', 'Lilongwe'),
+        ('Mchinji', 'Mchinji'),
+        ('Nkhotakota', 'Nkhotakota'),
+        ('Ntcheu', 'Ntcheu'),
+        ('Ntchisi', 'Ntchisi'),
+        ('Salima', 'Salima'),
+    )),
+    ('Southern Region', (
+        ('Balaka', 'Balaka'),
+        ('Blantyre', 'Blantyre'),
+        ('Chikwawa', 'Chikwawa'),
+        ('Chiradzulu', 'Chiradzulu'),
+        ('Machinga', 'Machinga'),
+        ('Mangochi', 'Mangochi'),
+        ('Mulanje', 'Mulanje'),
+        ('Mwanza', 'Mwanza'),
+        ('Neno', 'Neno'),
+        ('Nsanje', 'Nsanje'),
+        ('Phalombe', 'Phalombe'),
+        ('Thyolo', 'Thyolo'),
+        ('Zomba', 'Zomba'),
+    )),
+)
+
+
 class Route(models.Model):
-    origin = models.CharField(max_length=100)
-    destination = models.CharField(max_length=100)
+    DISTRICT_CHOICES = MALAWI_DISTRICTS
+
+    origin = models.CharField(max_length=100, choices=DISTRICT_CHOICES)
+    destination = models.CharField(max_length=100, choices=DISTRICT_CHOICES)
 
     class Meta:
         unique_together = ('origin', 'destination')

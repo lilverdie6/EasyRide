@@ -2,23 +2,23 @@ from datetime import date
 
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from .models import Booking, Route, Trip
+from .validators import normalize_malawi_phone
 
 
 def home(request):
-    routes = Route.objects.all()
     origin = request.GET.get('origin', '').strip()
     destination = request.GET.get('destination', '').strip()
     travel_date = request.GET.get('date', '').strip()
-    trips = Trip.objects.filter(departure_date__gte=date.today())
+    trips = Trip.objects.filter(departure_date__gte=timezone.localdate())
 
     if origin:
-        trips = trips.filter(route__origin__icontains=origin)
+        trips = trips.filter(route__origin=origin)
     if destination:
-        trips = trips.filter(route__destination__icontains=destination)
+        trips = trips.filter(route__destination=destination)
     if travel_date:
         try:
             parsed_date = date.fromisoformat(travel_date)
@@ -27,8 +27,8 @@ def home(request):
             messages.error(request, 'Please enter a valid travel date.')
 
     return render(request, 'bookings/home.html', {
-        'routes': routes,
         'trips': trips.select_related('route')[:20],
+        'districts': Route.DISTRICT_CHOICES,
         'origin': origin,
         'destination': destination,
         'travel_date': travel_date,
@@ -39,15 +39,17 @@ def trip_detail(request, pk):
     trip = get_object_or_404(Trip.objects.select_related('route'), pk=pk)
     if request.method == 'POST':
         passenger_name = request.POST.get('passenger_name', '').strip()
-        passenger_phone = request.POST.get('passenger_phone', '').strip()
+        passenger_phone = normalize_malawi_phone(request.POST.get('passenger_phone', ''))
         passenger_email = request.POST.get('passenger_email', '').strip()
         try:
             seats = int(request.POST.get('seats', '1'))
         except (TypeError, ValueError):
             seats = 0
 
-        if not passenger_name or not passenger_phone or not passenger_email:
+        if not passenger_name or not request.POST.get('passenger_phone', '').strip() or not passenger_email:
             messages.error(request, 'Please complete all passenger fields.')
+        elif not passenger_phone:
+            messages.error(request, 'Enter a valid Malawi phone number, such as 0991 234 567 or +265 991 234 567.')
         elif seats < 1:
             messages.error(request, 'Please select at least one seat.')
         elif seats > trip.available_seats:
@@ -79,14 +81,15 @@ def booking_confirmed(request, reference):
 
 
 def my_bookings(request):
-    phone = request.GET.get('phone', '').strip()
+    phone_input = request.GET.get('phone', '').strip()
+    phone = normalize_malawi_phone(phone_input) if phone_input else ''
     bookings = Booking.objects.none()
-    if phone:
-        bookings = Booking.objects.filter(
-            Q(passenger_phone__icontains=phone)
-        ).select_related('trip__route')
+    if phone_input and phone:
+        bookings = Booking.objects.filter(passenger_phone=phone).select_related('trip__route')
+    elif phone_input:
+        messages.error(request, 'Enter a valid Malawi phone number, such as 0991 234 567.')
     return render(request, 'bookings/my_bookings.html', {
-        'phone': phone,
+        'phone': phone_input,
         'bookings': bookings,
     })
 

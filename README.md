@@ -1,7 +1,9 @@
 # EasyRide
 
 EasyRide is a Django bus booking application for searching trips, reserving seats,
-viewing bookings, and cancelling reservations.
+viewing bookings, and cancelling reservations across Malawi's districts. Fares are
+shown in Malawi Kwacha (MWK), dates and times use Malawi settings, and passenger
+phone numbers accept local `09...` or international `+265...` formats.
 
 ## Run locally
 
@@ -18,3 +20,6 @@ Open `http://127.0.0.1:8000/`.
 
 The Django admin is available at `http://127.0.0.1:8000/admin/`; create an account with
 `python manage.py createsuperuser`.
+
+Use the admin to add the operator's actual routes, schedules, fares, and seat counts.
+The seeded trips are sample data and should be replaced with verified service details.

@@ -1,4 +1,5 @@
 {% extends "bookings/base.html" %}
+{% load humanize %}
 {% block title %}Book {{ trip.route }} | EasyRide{% endblock %}
 {% block content %}
 <section class="booking-layout">
@@ -18,14 +19,16 @@
     <p class="eyebrow">PASSENGER DETAILS</p>
     <h2>Reserve your seat</h2>
     <label>Full name<input name="passenger_name" required autocomplete="name"></label>
-    <label>Phone number<input name="passenger_phone" required autocomplete="tel"></label>
+    <label>Malawi phone number
+      <input name="passenger_phone" type="tel" required autocomplete="tel" placeholder="0991 234 567 or +265 991 234 567">
+    </label>
     <label>Email address<input name="passenger_email" type="email" required autocomplete="email"></label>
     <label>Number of seats
       <select name="seats">
         {% for seat in "12345678" %}<option value="{{ forloop.counter }}">{{ forloop.counter }}</option>{% endfor %}
       </select>
     </label>
-    <div class="price-line"><span>Starting from</span><strong>{{ trip.price }} GHS</strong></div>
+    <div class="price-line"><span>Starting from</span><strong>MWK {{ trip.price|floatformat:0|intcomma }}</strong></div>
     <button type="submit" {% if trip.available_seats == 0 %}disabled{% endif %}>
       {% if trip.available_seats == 0 %}Sold out{% else %}Confirm booking{% endif %}
     </button>
